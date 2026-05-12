@@ -1,0 +1,566 @@
+app:
+  description: '正则脱敏，仅依靠代码节点替换个人信息
+
+    '
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: 个人信息脱敏
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/md_exporter:3.4.0@a5ce3ac3114f3dd6ab4fe49f0bb931a31af49ff555e479ec45e8aaa5d44157ee
+    version: null
+kind: app
+version: 0.5.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 20
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: document-extractor
+      id: 1777447416641-source-1777448133786-target
+      source: '1777447416641'
+      sourceHandle: source
+      target: '1777448133786'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: document-extractor
+        targetType: code
+      id: 1777448133786-source-1777448148476-target
+      source: '1777448133786'
+      sourceHandle: source
+      target: '1777448148476'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: tool
+      id: 1777448148476--1777450456263-target
+      source: '1777448148476'
+      sourceHandle: source
+      target: '1777450456263'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: tool
+      id: 1777450456263-source-1777450854775-target
+      source: '1777450456263'
+      sourceHandle: source
+      target: '1777450854775'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: end
+      id: 1777450854775-source-1777450484474-target
+      source: '1777450854775'
+      sourceHandle: source
+      target: '1777450484474'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: 用户输入
+        type: start
+        variables:
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - document
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          default: ''
+          hint: ''
+          label: 上传须脱敏文件
+          options: []
+          placeholder: ''
+          required: true
+          type: file
+          variable: upload
+      height: 109
+      id: '1777447416641'
+      position:
+        x: -5
+        y: 272
+      positionAbsolute:
+        x: -5
+        y: 272
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_array_file: false
+        selected: false
+        title: 文档提取器
+        type: document-extractor
+        variable_selector:
+        - '1777447416641'
+        - upload
+      height: 104
+      id: '1777448133786'
+      position:
+        x: 284
+        y: 268
+      positionAbsolute:
+        x: 284
+        y: 268
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import re\nimport json\n\n\n# ===== 百家姓前100大姓（覆盖约90%人口）=====\n_SURNAMES\
+          \ = (\n    \"王李张刘陈杨赵黄周吴徐孙胡朱高林何郭马罗\"\n    \"梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕\"\n    \"\
+          苏蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范\"\n    \"方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾\"\n    \"侯邵孟龙万段雷钱汤尹黎易常武乔贺赖龚文庞\"\
+          \n    \"樊兰殷施陶洪翟安颜倪严牛温芦季俞章鲁葛伍\"\n    \"韦申尤毕聂丛焦向柳邢路岳齐梅莫庄辛管祝左\"\n    \"涂谷祁时舒耿牟卜詹关苗凌费纪靳盛童欧甄项\"\
+          \n    \"曲成游阳裴席薄戚霍翁邝\"\n)\n\n\ndef _get_skip_words() -> set:\n    \"\"\"\
+          兜底中文人名检测的排除词表（常见非人名词语）\"\"\"\n    return {\n        # ---- 介词 / 连词 ----\n\
+          \        \"关于\", \"至于\", \"由于\", \"鉴于\", \"基于\", \"对于\",\n        \"因此\"\
+          , \"所以\", \"但是\", \"然而\", \"虽然\", \"尽管\",\n        \"而且\", \"并且\", \"或者\"\
+          , \"以及\", \"不过\", \"只是\",\n        \"同时\", \"另外\", \"此外\", \"如果\", \"那么\"\
+          , \"只要\",\n        \"只有\", \"无论\", \"不管\",\n\n        # ---- 方位 / 时间 ----\n\
+          \        \"以上\", \"以下\", \"以外\", \"以内\", \"之前\", \"之后\",\n        \"之间\"\
+          , \"之中\", \"东西\", \"南北\", \"左右\", \"前后\",\n        \"上下\", \"内外\", \"今天\"\
+          , \"明天\", \"昨天\", \"前天\",\n        \"后天\", \"每天\", \"中午\", \"上午\", \"下午\"\
+          , \"晚上\",\n        \"早上\", \"傍晚\", \"此时\", \"那时\", \"届时\",\n\n        #\
+          \ ---- 常见名词 ----\n        \"合同\", \"协议\", \"证明\", \"证据\", \"事实\", \"理由\"\
+          ,\n        \"根据\", \"依据\", \"问题\", \"方面\", \"情况\", \"条件\",\n        \"结果\"\
+          , \"目的\", \"原因\", \"意见\", \"建议\", \"要求\",\n        \"规定\", \"办法\", \"措施\"\
+          , \"方案\", \"计划\", \"安排\",\n        \"公司\", \"企业\", \"单位\", \"部门\", \"机构\"\
+          , \"组织\",\n        \"系统\", \"银行\", \"学校\", \"医院\", \"商店\", \"市场\",\n   \
+          \     \"工厂\", \"中心\", \"电话\", \"手机\", \"邮箱\", \"地址\",\n        \"姓名\", \"\
+          名称\", \"编号\", \"时间\", \"地点\", \"方式\",\n        \"内容\", \"范围\", \"对象\", \"\
+          标准\", \"金额\", \"数量\",\n        \"价格\", \"费用\", \"成本\", \"收入\", \"支出\",\n\
+          \        \"甲方\", \"乙方\", \"丙方\", \"丁方\", \"我方\", \"你方\",\n        \"他方\"\
+          , \"人民币\", \"美元\", \"欧元\", \"日元\", \"英镑\",\n\n        # ---- 常见动词 ----\n\
+          \        \"进行\", \"实施\", \"执行\", \"履行\", \"承担\", \"负责\",\n        \"处理\"\
+          , \"解决\", \"完成\", \"实现\", \"提供\", \"支持\",\n        \"保证\", \"保护\", \"维护\"\
+          , \"按照\", \"通过\", \"经过\",\n        \"超过\", \"到达\", \"得到\", \"使得\", \"能够\"\
+          , \"应该\",\n        \"必须\", \"需要\", \"可以\", \"已经\", \"正在\", \"将要\",\n   \
+          \     \"不是\", \"没有\", \"不能\", \"不要\", \"不可\", \"不会\",\n\n        # ----\
+          \ 程度 / 频率副词 ----\n        \"非常\", \"十分\", \"极其\", \"特别\", \"相当\", \"比较\"\
+          ,\n        \"更加\", \"最为\", \"常常\", \"经常\", \"往往\", \"时常\",\n        \"一直\"\
+          , \"始终\", \"从未\",\n\n        # ---- 指代词 ----\n        \"这个\", \"那个\", \"\
+          这些\", \"那些\", \"什么\", \"怎么\",\n        \"怎样\", \"如何\", \"下列\", \"如下\", \"\
+          其中\", \"总之\",\n        \"综上\", \"由此\", \"已是\", \"便是\", \"即是\", \"乃是\",\n\
+          \n        # ---- 序数 ----\n        \"第一\", \"第二\", \"第三\", \"第四\", \"第五\"\
+          ,\n\n        # ---- 常见三字词 ----\n        \"负责人\", \"联系人\", \"经办人\", \"申请人\"\
+          , \"证明人\",\n        \"当事人\", \"所有人\", \"使用人\", \"管理人\", \"代理人\",\n     \
+          \   \"代表人\", \"身份证\", \"手机号\", \"银行卡\", \"通知书\",\n        \"决定书\", \"意见书\"\
+          , \"报告书\", \"说明书\", \"工作站\",\n        \"操作员\", \"管理员\", \"办事处\", \"营业部\"\
+          , \"财务部\",\n        \"人事部\", \"技术部\", \"不可能\", \"不应该\", \"不需要\",\n     \
+          \   \"不可以\", \"进一步\", \"不仅仅\", \"一方面\",\n\n        # ---- 常见四字词 ----\n \
+          \       \"统一社会\", \"有限责任\", \"股份有限\", \"经营管理\",\n        \"基本情况\", \"主要内容\"\
+          , \"相关要求\", \"具体措施\",\n        \"注意事项\", \"相关说明\",\n    }\n\n\ndef main(texts:\
+          \ list) -> dict:\n    \"\"\"\n    通用个人信息脱敏函数\n\n    对文本中的个人敏感信息进行脱敏处理，包括：\n\
+          \    身份证号、手机号、固话、银行卡号、邮箱、英文人名、\n    上下文标签人名、完整地址、短地址、日期、兜底中文人名。\n\n    Args:\n\
+          \        texts: 文本列表或单个文本字符串\n\n    Returns:\n        dict: {\n        \
+          \    \"desensitized_text\": 脱敏后的文本,\n            \"mapping_json\":     \
+          \  映射表 JSON 字符串（用于还原）\n        }\n\n    示例:\n        >>> result = main(\"\
+          姓名：张三，手机：13800138000\")\n        >>> print(result[\"desensitized_text\"\
+          ])\n        姓名：[NAME_TAG_1]，手机：[PHONE_1]\n        >>> print(result[\"mapping_json\"\
+          ])\n        {\"[NAME_TAG_1]\":\"张三\",\"[PHONE_1]\":\"13800138000\"}\n  \
+          \  \"\"\"\n    if isinstance(texts, str):\n        texts = [texts]\n\n \
+          \   full_text = \"\\n\\n\".join(texts)\n\n    # ===== 文本预处理 =====\n    #\
+          \ 去除中文 / 数字 / 括号之间的多余空格（保留换行符）\n    full_text = re.sub(\n        r'(?<=[\\\
+          u4e00-\\u9fa5\\d（()）\\[\\]【】])'\n        r'[^\\S\\r\\n]+'\n        r'(?=[\\\
+          u4e00-\\u9fa5\\d（()）\\[\\]【】])',\n        '', full_text\n    )\n\n    mapping\
+          \ = {}\n    counters = {}\n\n    # ===== 脱敏规则（按优先级排列，高优先级先执行）=====\n   \
+          \ patterns = [\n\n        # ----- 1. 身份证号（18 位）-----\n        (\"ID_CARD\"\
+          ,\n         r'(?<!\\d)'\n         r'([1-9]\\d{5}'\n         r'(?:19|20)\\\
+          d{2}'\n         r'(?:0[1-9]|1[0-2])'\n         r'(?:0[1-9]|[12]\\d|3[01])'\n\
+          \         r'\\d{3}[\\dXx])'\n         r'(?!\\d)'),\n\n        # ----- 2.\
+          \ 手机号码（11 位）-----\n        (\"PHONE\",\n         r'(?<!\\d)(1[3-9]\\d{9})(?!\\\
+          d)'),\n\n        # ----- 3. 固定电话 -----\n        (\"TELEPHONE\",\n      \
+          \   r'((?:0\\d{2,3}-)?\\d{7,8})'),\n\n        # ----- 4. 银行卡号（16-19 位）-----\n\
+          \        (\"BANK_CARD\",\n         r'(?<!\\d)(\\d{16,19})(?!\\d)'),\n\n\
+          \        # ----- 5. 电子邮箱 -----\n        (\"EMAIL\",\n         r'([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\
+          .[a-zA-Z]{2,})'),\n\n        # ----- 6. 英文人名（John Smith 或 约翰·史密斯）-----\n\
+          \        (\"NAME_EN\",\n         r'((?:[A-Z][a-z]{1,12}\\s+[A-Z][a-z]{1,12})'\n\
+          \         r'|[\\u4e00-\\u9fa5]{1,4}·[\\u4e00-\\u9fa5]{1,8})'),\n\n     \
+          \   # ----- 7. 上下文标签人名 -----\n        #   标签部分保留不替换，只替换姓名部分\n        # \
+          \  支持带冒号标签（姓名：张三）和不带冒号标签（名叫张三）\n        (\"NAME_TAG\",\n         r'((?:姓名|名字|联系人|负责人|经办人|收件人|发件人|持卡人'\n\
+          \         r'|户名|用户名|昵称|业主|住户|租客|房东|客户|会员|员工'\n         r'|经理|主管|总监|校长|老师|医生|护士|司机|师傅|买家'\n\
+          \         r'|卖家|寄件人|代收人|授权人|受托人|委托人|付款人|收款人'\n         r')[：:]\\s*'\n  \
+          \       r'|(?:名为|名叫)\\s*)'\n         r'([\\u4e00-\\u9fa5]{2,4})'\n     \
+          \    r'(?=[，。、；：\\s（(\\r\\n]|$)'),\n\n        # ----- 8. 完整地址（省 → 市/区/县\
+          \ → 路/街/道/巷/弄 → 号 → 详细）-----\n        (\"ADDRESS\",\n         r'((?:[\\\
+          u4e00-\\u9fa5]{2,6}'\n         r'(?:省|市|自治区|特别行政区))'\n         r'[\\u4e00-\\\
+          u9fa5]{2,10}'\n         r'(?:市|区|县|镇|乡)'\n         r'[\\u4e00-\\u9fa5\\\
+          d]{0,10}'\n         r'(?:路|街|道|巷|弄)'\n         r'[\\dA-Za-z\\u4e00-\\u9fa5]{0,8}号'\n\
+          \         r'[\\dA-Za-z\\u4e00-\\u9fa5幢栋楼室单元区层座排东西南北]{0,25})'),\n\n     \
+          \   # ----- 9. 短地址（含区/县/镇/乡/村，防止漏检）-----\n        (\"ADDRESS_SHORT\",\n\
+          \         r'([\\u4e00-\\u9fa5]{2,10}'\n         r'(?:区|县|镇|乡|村|路|街|道|巷|弄)'\n\
+          \         r'[\\dA-Za-z\\u4e00-\\u9fa5]{0,8}号'\n         r'[\\dA-Za-z\\u4e00-\\\
+          u9fa5幢栋楼室单元区层座排东西南北]{0,25})'),\n\n        # ----- 10. 日期（XXXX年XX月XX日）-----\n\
+          \        (\"DATE\",\n         r'(\\d{4}年\\d{1,2}月\\d{1,2}日)'),\n\n     \
+          \   # ----- 11. 兜底中文人名 -----\n        #   百家姓前100 + 1-3 个汉字，前后被标点符号包围\n\
+          \        #   作为最后一道防线，会有少量误判，通过白名单过滤\n        (\"NAME_CN\",\n         r'(?<=[，。、；：\\\
+          s（(\\[【>\"\\u2018\\u201c\\r\\n])'\n         r'([' + _SURNAMES + r']'\n \
+          \        r'[\\u4e00-\\u9fa5]{1,3})'\n         r'(?=[，。、；：\\s）)\\]】<\"\\\
+          u2019\\u201d\\r\\n]|$)'),\n    ]\n\n    skip_words = _get_skip_words()\n\
+          \n    for pii_type, pattern in patterns:\n        matches = re.findall(pattern,\
+          \ full_text)\n        seen = set()\n        unique_matches = []\n\n    \
+          \    for m in matches:\n            if isinstance(m, tuple):\n         \
+          \       m = m[-1]  # 带标签的模式取最后一个分组（姓名部分）\n            if m and len(m) >=\
+          \ 2 and m not in seen:\n                seen.add(m)\n                unique_matches.append(m)\n\
+          \n        for match_value in unique_matches:\n            # 兜底人名：排除白名单中的非人名词语\n\
+          \            if pii_type == \"NAME_CN\":\n                if match_value\
+          \ in skip_words:\n                    continue\n\n            if pii_type\
+          \ not in counters:\n                counters[pii_type] = 0\n           \
+          \ counters[pii_type] += 1\n            placeholder = \"[\" + pii_type +\
+          \ \"_\" + str(counters[pii_type]) + \"]\"\n            mapping[placeholder]\
+          \ = match_value\n            full_text = full_text.replace(match_value,\
+          \ placeholder)\n\n    return {\n        \"desensitized_text\": full_text,\n\
+          \        \"mapping_json\": json.dumps(mapping, ensure_ascii=False),\n  \
+          \  }\n"
+        code_language: python3
+        outputs:
+          desensitized_text:
+            children: null
+            type: string
+          mapping_json:
+            children: null
+            type: string
+        selected: false
+        title: 代码执行
+        type: code
+        variables:
+        - value_selector:
+          - '1777448133786'
+          - text
+          value_type: string
+          variable: texts
+      height: 52
+      id: '1777448148476'
+      position:
+        x: 612
+        y: 276
+      positionAbsolute:
+        x: 612
+        y: 276
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Markdown text
+            ja_JP: Markdown text
+            pt_BR: Markdown text
+            zh_Hans: Markdown格式文本
+          label:
+            en_US: Markdown text
+            ja_JP: Markdown text
+            pt_BR: Markdown text
+            zh_Hans: Markdown格式文本
+          llm_description: ''
+          max: null
+          min: null
+          name: md_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional custom output file name, and the filename suffix is not
+              required.
+            ja_JP: Optional custom output file name, and the filename suffix is not
+              required.
+            pt_BR: Optional custom output file name, and the filename suffix is not
+              required.
+            zh_Hans: 可选的自定义输出文件名，后缀名无需指定
+          label:
+            en_US: Output Filename
+            ja_JP: Output Filename
+            pt_BR: Output Filename
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          md_text: ''
+          output_filename: ''
+        plugin_id: bowenliang123/md_exporter
+        plugin_unique_identifier: bowenliang123/md_exporter:3.4.0@a5ce3ac3114f3dd6ab4fe49f0bb931a31af49ff555e479ec45e8aaa5d44157ee
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=e19a517b-e6ad-4077-89c2-a0dde278991b&filename=f0bad95cda1671b4e49f0e05df6122ef9ec5d554e138f128795d11d3806c00ef.svg
+        provider_id: bowenliang123/md_exporter/md_exporter
+        provider_name: bowenliang123/md_exporter/md_exporter
+        provider_type: builtin
+        selected: false
+        title: Markdown ⮕ PDF
+        tool_configurations: {}
+        tool_description: 将 Markdown 转换为 PDF 文件的工具
+        tool_label: Markdown ⮕ PDF
+        tool_name: md_to_pdf
+        tool_node_version: '2'
+        tool_parameters:
+          md_text:
+            type: mixed
+            value: '{{#1777448148476.desensitized_text#}}'
+          output_filename:
+            type: mixed
+            value: null
+        type: tool
+      height: 52
+      id: '1777450456263'
+      position:
+        x: 914
+        y: 276
+      positionAbsolute:
+        x: 914
+        y: 276
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        outputs:
+        - value_selector:
+          - '1777450456263'
+          - files
+          value_type: array[file]
+          variable: files
+        - value_selector:
+          - '1777450854775'
+          - files
+          value_type: array[file]
+          variable: files_1
+        selected: false
+        title: 输出
+        type: end
+      height: 114
+      id: '1777450484474'
+      position:
+        x: 1516
+        y: 276
+      positionAbsolute:
+        x: 1516
+        y: 276
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Markdown text
+            ja_JP: Markdown text
+            pt_BR: Markdown text
+            zh_Hans: Markdown格式文本
+          label:
+            en_US: Markdown text
+            ja_JP: Markdown text
+            pt_BR: Markdown text
+            zh_Hans: Markdown格式文本
+          llm_description: ''
+          max: null
+          min: null
+          name: md_text
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional docx template file for styling。Use "Home"-"Styles Pane"
+              in Microsoft Word to edit styles of the docx file.
+            ja_JP: Optional docx template file for styling。Use "Home"-"Styles Pane"
+              in Microsoft Word to edit styles of the docx file.
+            pt_BR: Optional docx template file for styling。Use "Home"-"Styles Pane"
+              in Microsoft Word to edit styles of the docx file.
+            zh_Hans: 可选的docx模板文件，用于样式控制。使用Microsoft Word中“开始”-“样式窗格”对docx文件的样式进行编辑。
+          label:
+            en_US: DOCX Template File
+            ja_JP: DOCX Template File
+            pt_BR: DOCX Template File
+            zh_Hans: DOCX 模板文件
+          llm_description: An optional .pptx file that serves as a template for the
+            generated presentation
+          max: null
+          min: null
+          name: docx_template_file
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: file
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional custom output file name, and the filename suffix is not
+              required.
+            ja_JP: Optional custom output file name, and the filename suffix is not
+              required.
+            pt_BR: Optional custom output file name, and the filename suffix is not
+              required.
+            zh_Hans: 可选的自定义输出文件名，后缀名无需指定
+          label:
+            en_US: Output Filename
+            ja_JP: Output Filename
+            pt_BR: Output Filename
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          name: output_filename
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          docx_template_file: ''
+          md_text: ''
+          output_filename: ''
+        plugin_id: bowenliang123/md_exporter
+        plugin_unique_identifier: bowenliang123/md_exporter:3.4.0@a5ce3ac3114f3dd6ab4fe49f0bb931a31af49ff555e479ec45e8aaa5d44157ee
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=e19a517b-e6ad-4077-89c2-a0dde278991b&filename=f0bad95cda1671b4e49f0e05df6122ef9ec5d554e138f128795d11d3806c00ef.svg
+        provider_id: bowenliang123/md_exporter/md_exporter
+        provider_name: bowenliang123/md_exporter/md_exporter
+        provider_type: builtin
+        selected: false
+        title: Markdown ⮕ DOCX
+        tool_configurations: {}
+        tool_description: 将 Markdown 转换为 DOCX 文件的工具
+        tool_label: Markdown ⮕ DOCX
+        tool_name: md_to_docx
+        tool_node_version: '2'
+        tool_parameters:
+          docx_template_file:
+            type: constant
+            value: null
+          md_text:
+            type: mixed
+            value: '{{#1777448148476.desensitized_text#}}'
+          output_filename:
+            type: mixed
+            value: null
+        type: tool
+      height: 52
+      id: '1777450854775'
+      position:
+        x: 1216
+        y: 276
+      positionAbsolute:
+        x: 1216
+        y: 276
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: 137.73401978306276
+      y: 179.1074924613637
+      zoom: 0.45323695503222927
+  rag_pipeline_variables: []
